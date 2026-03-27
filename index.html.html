@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAT HQ — Review & Scoring Tool</title>
+<style>
+  :root {
+    --blue: #1F4E79;
+    --med-blue: #2E75B6;
+    --light-blue: #D6E4F0;
+    --accent: #F0F7FF;
+    --gold: #F0A500;
+    --green: #27AE60;
+    --red: #E74C3C;
+    --gray: #F5F5F5;
+    --text: #222;
+    --border: #CBD5E0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #EEF4FB; color: var(--text); font-size: 14px; }
+
+  /* ---- HEADER ---- */
+  .app-header {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--med-blue) 100%);
+    color: white; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .app-header h1 { font-size: 20px; font-weight: 700; }
+  .app-header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+  .badge { background: var(--gold); color: #1a1a1a; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+
+  /* ---- LAYOUT ---- */
+  .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+  .card { background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 20px; overflow: hidden; }
+  .card-header { background: var(--med-blue); color: white; padding: 12px 18px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .card-body { padding: 18px; }
+  .card-header .icon { font-size: 16px; }
+
+  /* ---- IDENTITY FORM ---- */
+  .id-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .id-grid label { display: block; font-size: 12px; font-weight: 600; color: var(--blue); margin-bottom: 4px; }
+  .id-grid input, .id-grid select { width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 13px; background: var(--accent); transition: border 0.2s; }
+  .id-grid input:focus, .id-grid select:focus { outline: none; border-color: var(--med-blue); }
+
+  /* ---- RUBRIC ---- */
+  .rubric-table { width: 100%; border-collapse: collapse; }
+  .rubric-table th { background: var(--light-blue); color: var(--blue); font-size: 12px; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--med-blue); }
+  .rubric-table td { padding: 10px 12px; border-bottom: 1px solid #eee; vertical-align: top; font-size: 13px; }
+  .rubric-table tr:last-child td { border-bottom: none; }
+  .rubric-table tr:hover td { background: var(--accent); }
+
+  .criterion-name { font-weight: 600; color: var(--blue); margin-bottom: 3px; }
+  .criterion-desc { font-size: 11.5px; color: #666; line-height: 1.4; }
+  .required-tag { background: #FFF3CD; color: #856404; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 6px; font-weight: 600; }
+
+  /* ---- SCORE BUTTONS ---- */
+  .score-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .score-btn {
+    width: 36px; height: 36px; border: 2px solid var(--border); background: white;
+    border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: all 0.15s; color: #555;
+  }
+  .score-btn:hover { border-color: var(--med-blue); color: var(--med-blue); background: var(--accent); }
+  .score-btn.selected { border-color: var(--med-blue); background: var(--med-blue); color: white; }
+  .score-btn.s0.selected { background: var(--red); border-color: var(--red); }
+  .score-btn.s1.selected { background: #E67E22; border-color: #E67E22; }
+  .score-btn.s2.selected { background: #F1C40F; border-color: #F1C40F; color: #333; }
+  .score-btn.s3.selected { background: #2ECC71; border-color: #2ECC71; }
+  .score-btn.s4.selected { background: #27AE60; border-color: #27AE60; }
+  .score-btn.s5.selected { background: var(--blue); border-color: var(--blue); }
+
+  .weight-badge { background: var(--light-blue); color: var(--blue); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: inline-block; }
+
+  /* ---- COMMENT ---- */
+  .comment-input { width: 100%; border: 1.5px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 12px; resize: vertical; min-height: 52px; font-family: inherit; transition: border 0.2s; }
+  .comment-input:focus { outline: none; border-color: var(--med-blue); }
+
+  /* ---- KPI DECISION ---- */
+  .kpi-panel { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .kpi-card { border: 2px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .kpi-card:hover { border-color: var(--med-blue); }
+  .kpi-card.selected { border-color: var(--med-blue); background: var(--accent); }
+  .kpi-card.approved { border-color: var(--green); background: #EAFAF1; }
+  .kpi-card.rejected { border-color: var(--red); background: #FDEDEC; }
+  .kpi-card .kpi-emoji { font-size: 28px; }
+  .kpi-card .kpi-label { font-weight: 700; margin-top: 6px; font-size: 13px; }
+  .kpi-card .kpi-sub { font-size: 11px; color: #666; margin-top: 3px; }
+
+  /* ---- SCORE SUMMARY ---- */
+  .score-summary { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .score-big { font-size: 48px; font-weight: 800; color: var(--blue); line-height: 1; }
+  .score-label { font-size: 12px; color: #666; }
+  .score-bar-wrap { flex: 1; min-width: 200px; }
+  .score-bar { height: 16px; background: var(--gray); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+  .score-bar-fill { height: 100%; border-radius: 8px; transition: width 0.5s ease, background 0.3s; }
+  .score-breakdown { margin-top: 12px; }
+  .breakdown-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #eee; font-size: 12.5px; }
+  .breakdown-row:last-child { border-bottom: none; }
+
+  /* ---- VERDICT ---- */
+  .verdict-box { padding: 16px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; text-align: center; margin-top: 6px; }
+  .verdict-approved { background: #EAFAF1; color: #1E8449; border: 2px solid #27AE60; }
+  .verdict-rejected { background: #FDEDEC; color: #922B21; border: 2px solid var(--red); }
+  .verdict-pending { background: #FEF9E7; color: #784212; border: 2px solid #F0A500; }
+
+  /* ---- BUTTONS ---- */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .btn { padding: 10px 20px; border-radius: 7px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--med-blue); color: white; }
+  .btn-primary:hover { background: var(--blue); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #1E8449; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #C0392B; }
+  .btn-secondary { background: var(--gray); color: #555; border: 1.5px solid var(--border); }
+  .btn-secondary:hover { background: #e0e0e0; }
+  .btn-gold { background: var(--gold); color: #1a1a1a; }
+  .btn-gold:hover { background: #c88e00; }
+
+  /* ---- HISTORY ---- */
+  .history-item { border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 12.5px; position: relative; }
+  .history-item.approved { border-left: 4px solid var(--green); }
+  .history-item.rejected { border-left: 4px solid var(--red); }
+  .history-item .hist-header { font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+  .history-item .hist-meta { color: #666; font-size: 11.5px; }
+  .history-item .hist-score { position: absolute; top: 12px; right: 14px; font-weight: 800; font-size: 16px; }
+  .hist-del { background: none; border: none; cursor: pointer; color: #999; font-size: 14px; margin-left: 8px; }
+  .hist-del:hover { color: var(--red); }
+
+  /* ---- KPI TRACKER ---- */
+  .kpi-tracker { display: flex; gap: 16px; flex-wrap: wrap; }
+  .kpi-stat { background: var(--accent); border: 1.5px solid var(--light-blue); border-radius: 8px; padding: 12px 18px; text-align: center; flex: 1; min-width: 120px; }
+  .kpi-stat-num { font-size: 32px; font-weight: 800; color: var(--blue); }
+  .kpi-stat-label { font-size: 11px; color: #666; margin-top: 2px; }
+  .kpi-pct { font-size: 20px; font-weight: 800; padding: 8px 16px; border-radius: 8px; }
+  .kpi-100 { background: #EAFAF1; color: #1E8449; }
+  .kpi-50 { background: #FEF9E7; color: #784212; }
+  .kpi-0 { background: #FDEDEC; color: #922B21; }
+
+  /* ---- TABS ---- */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab { padding: 10px 20px; cursor: pointer; font-weight: 600; font-size: 13px; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab.active { color: var(--med-blue); border-bottom-color: var(--med-blue); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ---- PRINT ---- */
+  @media print {
+    body { background: white; }
+    .no-print { display: none; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+    .app-header { background: white; color: black; box-shadow: none; border-bottom: 2px solid #ccc; }
+  }
+
+  /* ---- MOBILE ---- */
+  @media (max-width: 640px) {
+    .id-grid { grid-template-columns: 1fr; }
+    .kpi-panel { grid-template-columns: 1fr; }
+    .score-big { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <h1>🏦 BAT HQ — Review & Scoring Tool</h1>
+    <p>Penilaian Best Practice Report · KPI Indikator Identifikasi Praktik Terbaik</p>
+  </div>
+  <div class="badge no-print">BAT Headquarters</div>
+</div>
+
+<div class="container">
+
+  <!-- TABS -->
+  <div class="tabs no-print">
+    <div class="tab active" onclick="switchTab('review')">📝 Review Laporan</div>
+    <div class="tab" onclick="switchTab('history')">📋 Riwayat Penilaian</div>
+    <div class="tab" onclick="switchTab('kpitrack')">📊 KPI Tracker</div>
+  </div>
+
+  <!-- ========== TAB 1: REVIEW ========== -->
+  <div id="tab-review" class="tab-content active">
+
+    <!-- IDENTITY -->
+    <div class="card">
+      <div class="card-header"><span class="icon">👤</span> Identitas Laporan</div>
+      <div class="card-body">
+        <div class="id-grid">
+          <div>
+            <label>Nama BAT Specialist</label>
+            <input type="text" id="bat_name" placeholder="Nama lengkap...">
+          </div>
+          <div>
+            <label>Regional</label>
+            <select id="bat_regional">
+              <option value="">-- Pilih Regional --</option>
+              <option>1</option>
+              <option>2A</option>
+              <option>2B</option>
+              <option>3A</option>
+              <option>3B</option>
+              <option>4A</option>
+              <option>4B</option>
+            </select>
+          </div>
+          <div>
+            <label>Cabang</label>
+            <input type="text" id="bat_branch" placeholder="Nama cabang...">
+          </div>
+          <div>
+            <label>Program</label>
+            <input type="text" id="bat_program" placeholder="Nama program...">
+          </div>
+          <div>
+            <label>Periode Laporan</label>
+            <input type="month" id="bat_period">
+          </div>
+          <div>
+            <label>Kategori</label>
+            <select id="bat_category" onchange="toggleKategoriLain(this)">
+              <option value="">-- Pilih Kategori --</option>
+              <option>CASA/Funding</option>
+              <option>DPD/NPL Reduction</option>
+              <option>Korean Company Marketing</option>
+              <option>Cross-selling/WM</option>
+              <option>Digital Banking</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <input type="text" id="bat_category_lain" placeholder="Tulis kategori lainnya..." style="display:none;margin-top:6px;width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;background:var(--accent)">
+          </div>
+          <div>
+            <label>Tanggal Review</label>
+            <input type="date" id="review_date">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUBRIC -->
+    <div class="card">
+      <div class="card-header"><span class="icon">📊</span> Rubrik Penilaian</div>
+      <div class="card-body" style="padding:0">
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th style="width:35%">Kriteria</th>
+              <th style="width:10%">Bobot</th>
+              <th style="width:30%">Skor (0–5)</th>
+              <th style="width:25%">Catatan Reviewer</th>
+            </tr>
+          </thead>
+          <tbody id="rubric-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SCORE SUMMARY -->
+    <div class="card">
+      <div class="card-header"><span class="icon">🎯</span> Ringkasan Skor</div>
+      <div class="card-body">
+        <div style="background:#FFF8E1;border:1.5px solid #F0A500;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12.5px;display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">⚠️</span>
+          <span><strong style="color:#784212">Skor minimum untuk disetujui: 60/100 poin.</strong> <span style="color:#555">Di bawah 60 poin, laporan tidak dapat diakui sebagai Best Practice.</span></span>
+        </div>
+        <div class="score-summary">
+          <div>
+            <div class="score-big" id="total-score">—</div>
+            <div class="score-label">/ 100 poin</div>
+          </div>
+          <div class="score-bar-wrap">
+            <div style="font-size:12px;color:#666;font-weight:600">Total Skor</div>
+            <div class="score-bar" style="position:relative">
+              <div class="score-bar-fill" id="score-bar" style="width:0%;background:#ccc"></div>
+              <div style="position:absolute;top:0;left:60%;height:100%;border-left:2px dashed #F0A500;pointer-events:none" title="Minimum 60"></div>
+            </div>
+            <div style="font-size:10px;color:#F0A500;font-weight:600;margin-top:2px;padding-left:58%">▲ min. 60</div>
+            <div id="score-grade" style="font-size:12px;margin-top:4px;font-weight:600;color:#666"></div>
+          </div>
+        </div>
+        <div class="score-breakdown" id="score-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- KPI DECISION -->
+    <div class="card">
+      <div class="card-header"><span class="icon">✅</span> Keputusan KPI</div>
+      <div class="card-body">
+        <p style="font-size:12.5px;color:#555;margin-bottom:14px;">Laporan hanya diakui jika disetujui oleh BAT Headquarters. Pilih status persetujuan:</p>
+        <div class="kpi-panel">
+          <div class="kpi-card" id="kpi-approved" onclick="setDecision('approved')">
+            <div class="kpi-emoji">✅</div>
+            <div class="kpi-label" style="color:#1E8449">DISETUJUI</div>
+            <div class="kpi-sub">Laporan diakui sebagai Best Practice</div>
+          </div>
+          <div class="kpi-card" id="kpi-revision" onclick="setDecision('revision')">
+            <div class="kpi-emoji">🔄</div>
+            <div class="kpi-label" style="color:#784212">PERLU REVISI</div>
+            <div class="kpi-sub">Dikembalikan untuk perbaikan</div>
+          </div>
+          <div class="kpi-card" id="kpi-rejected" onclick="setDecision('rejected')">
+            <div class="kpi-emoji">❌</div>
+            <div class="kpi-label" style="color:#922B21">DITOLAK</div>
+            <div class="kpi-sub">Tidak memenuhi standar minimum</div>
+          </div>
+        </div>
+        <div id="verdict-box" class="verdict-box verdict-pending" style="margin-top:14px">
+          ⏳ Belum ada keputusan — isi rubrik dan pilih status di atas
+        </div>
+
+        <div style="margin-top:14px;">
+          <label style="font-size:12px;font-weight:600;color:var(--blue);">Catatan Keputusan (wajib jika Revisi/Tolak)</label>
+          <textarea id="decision-note" class="comment-input" style="margin-top:6px" placeholder="Tuliskan alasan penolakan / hal yang perlu direvisi / hal yang perlu ditingkatkan..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="card no-print">
+      <div class="card-header"><span class="icon">⚡</span> Aksi</div>
+      <div class="card-body">
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveReview()">💾 Simpan ke Riwayat</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak / Export PDF</button>
+          <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+        </div>
+        <div id="save-msg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✅ Berhasil disimpan ke riwayat!</div>
+      </div>
+    </div>
+
+  </div><!-- end tab-review -->
+
+  <!-- ========== TAB 2: HISTORY ========== -->
+  <div id="tab-history" class="tab-content">
+    <div class="card">
+      <div class="card-header"><span class="icon">📋</span> Riwayat Penilaian</div>
+      <div class="card-body">
+        <div id="history-list">
+          <p style="color:#999;font-size:13px;text-align:center;padding:20px">Belum ada riwayat penilaian.</p>
+        </div>
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn btn-secondary" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn btn-danger" onclick="clearHistory()">🗑️ Hapus Semua Riwayat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 3: KPI TRACKER ========== -->
+  <div id="tab-kpitrack" class="tab-content">
+    <div class="card">
+      <div class="card-header"><span class="icon">📊</span> KPI Tracker — Per BAT Specialist</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div>
+            <label style="font-size:12px;font-weight:600;color:var(--blue);">Filter Periode</label>
+            <input type="month" id="kpi-filter-period" style="margin-left:8px;padding:6px;border:1.5px solid var(--border);border-radius:6px;font-size:13px">
+          </div>
+          <button class="btn btn-primary" onclick="renderKPITracker()">Tampilkan</button>
+        </div>
+        <div id="kpi-tracker-content">
+          <p style="color:#999;font-size:13px;text-align:center;padding:20px">Pilih periode untuk melihat KPI tracker.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end container -->
+
+<script>
+// ===================== DATA =====================
+const RUBRIC = [
+  {
+    id: 'identifikasi',
+    name: 'Identifikasi Masalah',
+    desc: 'Masalah didefinisikan dengan jelas, ada data kuantitatif pendukung (angka NPL, DPD, target, dll.)',
+    weight: 20,
+    required: true,
+  },
+  {
+    id: 'solusi',
+    name: 'Kualitas Solusi & Inovasi',
+    desc: 'Pendekatan/metode yang digunakan relevan, terstruktur, dan menunjukkan kreativitas atau terobosan.',
+    weight: 20,
+    required: true,
+  },
+  {
+    id: 'hasil',
+    name: 'Hasil & Dampak Bisnis',
+    desc: 'Ada data hasil kuantitatif yang jelas (realisasi vs target). Dampak nyata terhadap bisnis cabang.',
+    weight: 25,
+    required: true,
+  },
+  {
+    id: 'kolaborasi',
+    name: 'Kolaborasi & Keterlibatan Tim',
+    desc: 'Melibatkan pihak-pihak yang relevan (BM, RM, SAM, STM, dll.) dengan koordinasi yang baik.',
+    weight: 10,
+  },
+  {
+    id: 'dokumentasi',
+    name: 'Kelengkapan Dokumentasi',
+    desc: 'Semua field wajib terisi, ada foto/bukti pendukung minimal 2, timeline jelas.',
+    weight: 10,
+  },
+  {
+    id: 'replikasi',
+    name: 'Potensi Replikasi',
+    desc: 'Best practice ini dapat diterapkan di cabang lain. Dijelaskan syarat dan langkahnya.',
+    weight: 10,
+  },
+  {
+    id: 'lessons',
+    name: 'Lessons Learned & Next Step',
+    desc: 'Refleksi mendalam, faktor kunci diidentifikasi, rencana tindak lanjut konkret dan realistis.',
+    weight: 5,
+  },
+];
+
+const SCORE_LABELS = ['0 - Tidak Ada', '1 - Sangat Kurang', '2 - Kurang', '3 - Cukup', '4 - Baik', '5 - Sangat Baik'];
+
+let scores = {};
+let decision = null;
+let reviews = JSON.parse(localStorage.getItem('bat_reviews') || '[]');
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  // set today's date
+  document.getElementById('review_date').value = new Date().toISOString().split('T')[0];
+  // set current month
+  const now = new Date();
+  document.getElementById('bat_period').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('kpi-filter-period').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  renderRubric();
+  renderHistory();
+});
+
+// ===================== RUBRIC RENDER =====================
+function renderRubric() {
+  const tbody = document.getElementById('rubric-body');
+  tbody.innerHTML = '';
+  RUBRIC.forEach(c => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="criterion-name">${c.name}${c.required ? '<span class="required-tag">★ Wajib</span>' : ''}</div>
+        <div class="criterion-desc">${c.desc}</div>
+      </td>
+      <td><span class="weight-badge">${c.weight}%</span></td>
+      <td>
+        <div class="score-btns" id="btns-${c.id}">
+          ${[0,1,2,3,4,5].map(s => `<button class="score-btn s${s}" onclick="setScore('${c.id}',${s})" title="${SCORE_LABELS[s]}">${s}</button>`).join('')}
+        </div>
+        <div style="font-size:10.5px;color:#999;margin-top:3px" id="score-label-${c.id}">Belum dinilai</div>
+      </td>
+      <td><textarea class="comment-input" id="comment-${c.id}" placeholder="Catatan untuk kriteria ini..."></textarea></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function setScore(id, val) {
+  scores[id] = val;
+  const btns = document.querySelectorAll(`#btns-${id} .score-btn`);
+  btns.forEach((b, i) => {
+    b.className = `score-btn s${i}` + (i === val ? ' selected' : '');
+  });
+  document.getElementById(`score-label-${id}`).textContent = SCORE_LABELS[val];
+  updateSummary();
+}
+
+// ===================== SUMMARY =====================
+function updateSummary() {
+  let totalWeighted = 0, totalWeight = 0;
+  const breakdown = [];
+
+  RUBRIC.forEach(c => {
+    const s = scores[c.id] ?? null;
+    if (s !== null) {
+      const weighted = (s / 5) * c.weight;
+      totalWeighted += weighted;
+      totalWeight += c.weight;
+      breakdown.push({ name: c.name, score: s, weight: c.weight, weighted: weighted.toFixed(1) });
+    }
+  });
+
+  const allScored = Object.keys(scores).length === RUBRIC.length;
+  const pct = allScored ? Math.round(totalWeighted) : null;
+
+  const scoreEl = document.getElementById('total-score');
+  const barEl = document.getElementById('score-bar');
+  const gradeEl = document.getElementById('score-grade');
+
+  if (pct !== null) {
+    scoreEl.textContent = pct;
+    barEl.style.width = pct + '%';
+    barEl.style.background = pct >= 80 ? '#27AE60' : pct >= 60 ? '#F0A500' : '#E74C3C';
+    gradeEl.textContent = pct >= 80 ? '⭐ Sangat Baik' : pct >= 60 ? '✅ Cukup Baik' : pct >= 40 ? '⚠️ Perlu Perbaikan' : '❌ Di Bawah Standar';
+    gradeEl.style.color = pct >= 80 ? '#27AE60' : pct >= 60 ? '#F0A500' : '#E74C3C';
+  } else {
+    const partial = Math.round(totalWeighted);
+    scoreEl.textContent = partial || '—';
+    barEl.style.width = (partial || 0) + '%';
+    barEl.style.background = '#BDD7EE';
+    gradeEl.textContent = `${Object.keys(scores).length}/${RUBRIC.length} kriteria dinilai`;
+    gradeEl.style.color = '#666';
+  }
+
+  // breakdown
+  const bdEl = document.getElementById('score-breakdown');
+  if (breakdown.length > 0) {
+    bdEl.innerHTML = '<div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:6px">Detail per Kriteria:</div>' +
+      breakdown.map(b => `
+        <div class="breakdown-row">
+          <span>${b.name}</span>
+          <span>${b.score}/5 × ${b.weight}% = <strong>${b.weighted} poin</strong></span>
+        </div>`).join('');
+  } else {
+    bdEl.innerHTML = '';
+  }
+
+  updateVerdict();
+}
+
+// ===================== DECISION =====================
+function setDecision(d) {
+  decision = d;
+  ['approved','revision','rejected'].forEach(x => {
+    document.getElementById('kpi-' + x).className = 'kpi-card' + (d === x ? (' ' + (x === 'approved' ? 'approved' : x === 'rejected' ? 'rejected' : 'selected')) : '');
+  });
+  updateVerdict();
+}
+
+function updateVerdict() {
+  const box = document.getElementById('verdict-box');
+  const allScored = Object.keys(scores).length === RUBRIC.length;
+  const pct = allScored ? Math.round(RUBRIC.reduce((sum, c) => sum + (scores[c.id] !== undefined ? (scores[c.id]/5)*c.weight : 0), 0)) : null;
+
+  if (!decision) {
+    box.className = 'verdict-box verdict-pending';
+    box.textContent = '⏳ Belum ada keputusan — isi rubrik dan pilih status di atas';
+    return;
+  }
+  if (decision === 'approved') {
+    box.className = 'verdict-box verdict-approved';
+    box.innerHTML = `✅ DISETUJUI — Laporan diakui sebagai Best Practice${pct !== null ? ` (Skor: ${pct}/100)` : ''}`;
+  } else if (decision === 'revision') {
+    box.className = 'verdict-box verdict-pending';
+    box.innerHTML = `🔄 PERLU REVISI — Dikembalikan untuk perbaikan${pct !== null ? ` (Skor: ${pct}/100)` : ''}`;
+  } else {
+    box.className = 'verdict-box verdict-rejected';
+    box.innerHTML = `❌ DITOLAK — Tidak memenuhi standar minimum${pct !== null ? ` (Skor: ${pct}/100)` : ''}`;
+  }
+}
+
+// ===================== SAVE =====================
+function saveReview() {
+  const name = document.getElementById('bat_name').value.trim();
+  const period = document.getElementById('bat_period').value;
+  if (!name || !period) { alert('Isi Nama BAT Specialist dan Periode terlebih dahulu.'); return; }
+  if (!decision) { alert('Pilih keputusan (Setuju/Revisi/Tolak) terlebih dahulu.'); return; }
+
+  const allScored = Object.keys(scores).length === RUBRIC.length;
+  const pct = allScored ? Math.round(RUBRIC.reduce((sum, c) => sum + (scores[c.id] !== undefined ? (scores[c.id]/5)*c.weight : 0), 0)) : null;
+
+  const catVal = document.getElementById('bat_category').value;
+  const category = catVal === 'Lainnya' ? (document.getElementById('bat_category_lain').value || 'Lainnya') : catVal;
+
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('review_date').value,
+    bat_name: name,
+    regional: document.getElementById('bat_regional').value,
+    branch: document.getElementById('bat_branch').value,
+    program: document.getElementById('bat_program').value,
+    period: period,
+    category: category,
+    scores: { ...scores },
+    total: pct,
+    decision: decision,
+    note: document.getElementById('decision-note').value,
+    comments: RUBRIC.reduce((acc, c) => { acc[c.id] = document.getElementById('comment-' + c.id).value; return acc; }, {}),
+  };
+
+  reviews.push(entry);
+  localStorage.setItem('bat_reviews', JSON.stringify(reviews));
+  document.getElementById('save-msg').style.display = 'block';
+  setTimeout(() => document.getElementById('save-msg').style.display = 'none', 3000);
+  renderHistory();
+}
+
+function resetForm() {
+  if (!confirm('Reset semua isian form?')) return;
+  scores = {};
+  decision = null;
+  document.getElementById('bat_name').value = '';
+  document.getElementById('bat_regional').value = '';
+  document.getElementById('bat_branch').value = '';
+  document.getElementById('bat_program').value = '';
+  document.getElementById('bat_category').value = '';
+  document.getElementById('bat_category_lain').value = '';
+  document.getElementById('bat_category_lain').style.display = 'none';
+  document.getElementById('decision-note').value = '';
+  renderRubric();
+  updateSummary();
+  setDecision(null);
+  document.getElementById('verdict-box').className = 'verdict-box verdict-pending';
+  document.getElementById('verdict-box').textContent = '⏳ Belum ada keputusan — isi rubrik dan pilih status di atas';
+  ['kpi-approved','kpi-revision','kpi-rejected'].forEach(id => document.getElementById(id).className = 'kpi-card');
+}
+
+// ===================== HISTORY =====================
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (reviews.length === 0) {
+    el.innerHTML = '<p style="color:#999;font-size:13px;text-align:center;padding:20px">Belum ada riwayat penilaian.</p>';
+    return;
+  }
+  const sorted = [...reviews].sort((a,b) => b.id - a.id);
+  el.innerHTML = sorted.map(r => `
+    <div class="history-item ${r.decision === 'approved' ? 'approved' : r.decision === 'rejected' ? 'rejected' : ''}">
+      <div class="hist-header">
+        ${r.bat_name} — ${r.branch || '—'}${r.program ? ' / ' + r.program : ''} <span style="font-weight:400;color:#888">(Regional ${r.regional || '—'})</span>
+        <button class="hist-del" onclick="deleteReview(${r.id})" title="Hapus">✕</button>
+      </div>
+      <div class="hist-meta">
+        📅 ${r.period} &nbsp;|&nbsp; 🏷️ ${r.category || '—'} &nbsp;|&nbsp; 📆 Review: ${r.date}
+        &nbsp;|&nbsp; ${r.decision === 'approved' ? '✅ DISETUJUI' : r.decision === 'rejected' ? '❌ DITOLAK' : '🔄 REVISI'}
+      </div>
+      ${r.note ? `<div style="font-size:11.5px;color:#555;margin-top:5px;font-style:italic">📝 ${r.note}</div>` : ''}
+      <div class="hist-score" style="color:${r.decision==='approved'?'#27AE60':r.decision==='rejected'?'#E74C3C':'#F0A500'}">${r.total !== null ? r.total + '/100' : '—'}</div>
+    </div>
+  `).join('');
+}
+
+function deleteReview(id) {
+  if (!confirm('Hapus entri ini?')) return;
+  reviews = reviews.filter(r => r.id !== id);
+  localStorage.setItem('bat_reviews', JSON.stringify(reviews));
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!confirm('Hapus SEMUA riwayat? Tindakan ini tidak bisa dibatalkan.')) return;
+  reviews = [];
+  localStorage.setItem('bat_reviews', JSON.stringify(reviews));
+  renderHistory();
+}
+
+// ===================== KPI TRACKER =====================
+function renderKPITracker() {
+  const period = document.getElementById('kpi-filter-period').value;
+  if (!period) { alert('Pilih periode terlebih dahulu.'); return; }
+
+  const filtered = reviews.filter(r => r.period === period && r.decision === 'approved');
+  const bySpec = {};
+  filtered.forEach(r => {
+    const key = r.bat_name || 'Unknown';
+    if (!bySpec[key]) bySpec[key] = { name: key, regional: r.regional, count: 0, entries: [] };
+    bySpec[key].count++;
+    bySpec[key].entries.push(r);
+  });
+
+  // also show specialists with no approved reports for this period from all reviews
+  const allSpecs = [...new Set(reviews.filter(r=>r.period===period).map(r=>r.bat_name))];
+  allSpecs.forEach(n => { if (!bySpec[n]) bySpec[n] = { name: n, regional: reviews.find(r=>r.bat_name===n)?.regional||'', count: 0, entries: [] }; });
+
+  const el = document.getElementById('kpi-tracker-content');
+  if (Object.keys(bySpec).length === 0) {
+    el.innerHTML = '<p style="color:#999;font-size:13px;text-align:center;padding:20px">Tidak ada data untuk periode ini.</p>';
+    return;
+  }
+
+  const rows = Object.values(bySpec).sort((a,b)=>b.count-a.count).map(s => {
+    const pct = s.count >= 2 ? 100 : s.count === 1 ? 50 : 0;
+    const pctClass = pct === 100 ? 'kpi-100' : pct === 50 ? 'kpi-50' : 'kpi-0';
+    return `
+      <tr>
+        <td style="padding:10px 14px;font-weight:600;color:var(--blue)">${s.name}</td>
+        <td style="padding:10px 14px;color:#666">${s.regional||'—'}</td>
+        <td style="padding:10px 14px;text-align:center;font-weight:700;font-size:16px">${s.count}</td>
+        <td style="padding:10px 14px;text-align:center"><span class="kpi-pct ${pctClass}">${pct}%</span></td>
+        <td style="padding:10px 14px">${s.entries.map(e=>`<span style="font-size:11px;background:var(--light-blue);padding:2px 7px;border-radius:8px;margin:2px;display:inline-block">${e.branch||'—'}</span>`).join('')}</td>
+      </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="kpi-tracker" style="margin-bottom:16px">
+      <div class="kpi-stat">
+        <div class="kpi-stat-num">${Object.values(bySpec).length}</div>
+        <div class="kpi-stat-label">BAT Specialist</div>
+      </div>
+      <div class="kpi-stat">
+        <div class="kpi-stat-num">${filtered.length}</div>
+        <div class="kpi-stat-label">Best Practice Disetujui</div>
+      </div>
+      <div class="kpi-stat">
+        <div class="kpi-stat-num">${Object.values(bySpec).filter(s=>s.count>=2).length}</div>
+        <div class="kpi-stat-label">Capai 100% KPI</div>
+      </div>
+      <div class="kpi-stat">
+        <div class="kpi-stat-num">${Object.values(bySpec).filter(s=>s.count===1).length}</div>
+        <div class="kpi-stat-label">Capai 50% KPI</div>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:var(--light-blue)">
+          <th style="padding:8px 14px;text-align:left;font-size:12px;color:var(--blue)">BAT Specialist</th>
+          <th style="padding:8px 14px;text-align:left;font-size:12px;color:var(--blue)">Regional</th>
+          <th style="padding:8px 14px;text-align:center;font-size:12px;color:var(--blue)">Best Practice Disetujui</th>
+          <th style="padding:8px 14px;text-align:center;font-size:12px;color:var(--blue)">% KPI</th>
+          <th style="padding:8px 14px;text-align:left;font-size:12px;color:var(--blue)">Cabang</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p style="font-size:11px;color:#888;margin-top:10px">KPI: ≥ 2 kasus disetujui/bulan = 100% | 1 kasus = 50% | 0 kasus = 0%</p>
+  `;
+}
+
+// ===================== EXPORT CSV =====================
+function exportCSV() {
+  if (reviews.length === 0) { alert('Belum ada data.'); return; }
+  const headers = ['Tanggal Review','BAT Specialist','Regional','Cabang','Program','Periode','Kategori','Total Skor','Keputusan','Catatan'];
+  const rows = reviews.map(r => [r.date, r.bat_name, r.regional, r.branch, r.program||'', r.period, r.category, r.total, r.decision, r.note].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'BAT_BestPractice_Reviews.csv';
+  a.click();
+}
+
+// ===================== KATEGORI LAINNYA =====================
+function toggleKategoriLain(sel) {
+  const inp = document.getElementById('bat_category_lain');
+  inp.style.display = sel.value === 'Lainnya' ? 'block' : 'none';
+  if (sel.value !== 'Lainnya') inp.value = '';
+}
+
+// ===================== TABS =====================
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['review','history','kpitrack'][i]===id));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if (id === 'history') renderHistory();
+}
+</script>
+</body>
+</html>
